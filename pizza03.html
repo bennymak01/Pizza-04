@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍕 披薩派對計算機 - 乘法大冒險</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pizza-red: #E53935;
+            --pizza-orange: #FF6F00;
+            --pizza-yellow: #FFB300;
+            --pizza-green: #43A047;
+            --pizza-brown: #8D6E63;
+            --cheese-yellow: #FDD835;
+        }
+
+        * {
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 50%, #FFCC80 100%);
+            min-height: 100vh;
+        }
+
+        .dark body, body.dark {
+            background: linear-gradient(135deg, #2D1B0E 0%, #3E2723 50%, #4E342E 100%);
+        }
+
+        .dark .game-container {
+            background: linear-gradient(180deg, #4E342E 0%, #3E2723 100%);
+        }
+
+        .pizza-shadow {
+            box-shadow: 0 10px 40px rgba(229, 57, 53, 0.3);
+        }
+
+        .coin-glow {
+            box-shadow: 0 0 20px rgba(255, 179, 0, 0.6);
+        }
+
+        @keyframes bounce-in {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes coin-pop {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            50% { transform: scale(1.3) rotate(180deg); opacity: 1; }
+            100% { transform: scale(1) rotate(360deg); opacity: 1; }
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1) rotate(-5deg); }
+            75% { transform: scale(1.1) rotate(5deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes slide-up {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes level-up {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.3) rotate(-10deg); }
+            50% { transform: scale(1.5) rotate(10deg); }
+            75% { transform: scale(1.3) rotate(-5deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 179, 0, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(255, 179, 0, 0.8); }
+        }
+
+        @keyframes progress-fill {
+            from { width: 0%; }
+        }
+
+        @keyframes star-spin {
+            from { transform: rotate(0deg) scale(0); opacity: 0; }
+            50% { transform: rotate(180deg) scale(1.2); opacity: 1; }
+            to { transform: rotate(360deg) scale(1); opacity: 1; }
+        }
+
+        .animate-bounce-in {
+            animation: bounce-in 0.5s ease-out forwards;
+        }
+
+        .animate-wiggle {
+            animation: wiggle 0.5s ease-in-out;
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .animate-spin-slow {
+            animation: spin-slow 20s linear infinite;
+        }
+
+        .animate-coin-pop {
+            animation: coin-pop 0.6s ease-out forwards;
+        }
+
+        .animate-celebrate {
+            animation: celebrate 0.5s ease-in-out;
+        }
+
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .animate-slide-up {
+            animation: slide-up 0.4s ease-out forwards;
+        }
+
+        .animate-level-up {
+            animation: level-up 1s ease-in-out;
+        }
+
+        .animate-pulse-glow {
+            animation: pulse-glow 1.5s ease-in-out infinite;
+        }
+
+        .animate-star-spin {
+            animation: star-spin 0.6s ease-out forwards;
+        }
+
+        .pizza-base {
+            background: radial-gradient(circle, #FDD835 0%, #F9A825 70%, #F57F17 100%);
+            border: 8px solid #8D6E63;
+        }
+
+        .topping {
+            position: absolute;
+            border-radius: 50%;
+        }
+
+        .pepperoni {
+            background: radial-gradient(circle at 30% 30%, #C62828, #B71C1C);
+            width: 20px;
+            height: 20px;
+        }
+
+        .mushroom {
+            background: #EFEBE9;
+            width: 16px;
+            height: 12px;
+            border-radius: 50% 50% 0 0;
+        }
+
+        .olive {
+            background: #1B5E20;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #2E7D32;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--pizza-orange) 0%, var(--pizza-red) 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(229, 57, 53, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .number-btn {
+            background: linear-gradient(135deg, #FFF8E1 0%, #FFECB3 100%);
+            border: 3px solid var(--pizza-orange);
+            transition: all 0.2s ease;
+        }
+
+        .number-btn:hover {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, #FFE082 0%, #FFD54F 100%);
+        }
+
+        .dark .number-btn {
+            background: linear-gradient(135deg, #5D4037 0%, #4E342E 100%);
+            border-color: #FF8A65;
+            color: #FFCC80;
+        }
+
+        .shop-item {
+            transition: all 0.3s ease;
+        }
+
+        .shop-item:hover {
+            transform: translateY(-5px) scale(1.02);
+        }
+
+        .shop-item.locked {
+            filter: grayscale(0.5);
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #43A047 0%, #66BB6A 50%, #81C784 100%);
+        }
+
+        .streak-fire {
+            text-shadow: 0 0 10px #FF6F00, 0 0 20px #FF6F00, 0 0 30px #E65100;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #FFE0B2;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--pizza-orange);
+            border-radius: 10px;
+        }
+
+        .dark ::-webkit-scrollbar-track {
+            background: #3E2723;
+        }
+
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .modal-backdrop {
+            backdrop-filter: blur(5px);
+        }
+
+        .round-progress-dot {
+            transition: all 0.3s ease;
+        }
+
+        .round-progress-dot.correct {
+            background: linear-gradient(135deg, #43A047, #66BB6A);
+            box-shadow: 0 0 10px rgba(67, 160, 71, 0.5);
+        }
+
+        .round-progress-dot.wrong {
+            background: linear-gradient(135deg, #E53935, #EF5350);
+            box-shadow: 0 0 10px rgba(229, 57, 53, 0.5);
+        }
+
+        .round-progress-dot.current {
+            background: linear-gradient(135deg, #FF6F00, #FFB300);
+            animation: pulse-glow 1s ease-in-out infinite;
+        }
+
+        .level-badge {
+            background: linear-gradient(135deg, #FFD700, #FFA000);
+            box-shadow: 0 4px 15px rgba(255, 160, 0, 0.4);
+        }
+
+        .xp-bar {
+            background: linear-gradient(90deg, #7C4DFF, #B388FF);
+        }
+
+        .summary-stat {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .summary-stat.show {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.4s ease-out;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <div id="app" class="min-h-screen pb-8">
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 dark:from-red-900 dark:via-orange-900 dark:to-yellow-900 p-4 shadow-lg">
+            <div class="max-w-4xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-4xl animate-float">🍕</span>
+                    <h1 class="text-xl md:text-2xl font-black text-white drop-shadow-lg">披薩派對計算機</h1>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div id="coinDisplay" class="flex items-center gap-2 bg-yellow-400 dark:bg-yellow-600 px-3 py-2 rounded-full coin-glow">
+                        <span class="text-xl">🪙</span>
+                        <span id="coinCount" class="text-lg font-black text-yellow-900">0</span>
+                    </div>
+                    <div id="streakDisplay" class="flex items-center gap-1 bg-orange-500 dark:bg-orange-700 px-3 py-2 rounded-full text-white font-bold">
+                        <span class="text-lg">🔥</span>
+                        <span id="streakCount">0</span>
+                    </div>
+                    <button onclick="toggleSound()" id="soundToggle" class="bg-white/20 hover:bg-white/30 px-3 py-2 rounded-full text-white text-lg transition-all" title="開關音效">
+                        🔊
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Level & XP Bar -->
+        <div class="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm py-3 px-4 shadow-md">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex items-center gap-4">
+                    <div class="level-badge px-4 py-2 rounded-full flex items-center gap-2">
+                        <span class="text-xl">⭐</span>
+                        <span class="font-black text-white text-lg">Lv.<span id="levelDisplay">1</span></span>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-gray-600 dark:text-gray-300 font-bold">經驗值</span>
+                            <span class="text-purple-600 dark:text-purple-400 font-bold"><span id="currentXP">0</span> / <span id="xpToNext">100</span></span>
+                        </div>
+                        <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                            <div id="xpBar" class="xp-bar h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm sticky top-0 z-50 shadow-md">
+            <div class="max-w-4xl mx-auto flex">
+                <button onclick="switchTab('game')" id="tab-game" class="tab-btn flex-1 py-3 px-4 font-bold text-orange-600 dark:text-orange-400 border-b-4 border-orange-500 transition-all">
+                    🎮 遊戲
+                </button>
+                <button onclick="switchTab('shop')" id="tab-shop" class="tab-btn flex-1 py-3 px-4 font-bold text-gray-400 dark:text-gray-500 border-b-4 border-transparent transition-all hover:text-orange-500">
+                    🛒 商店
+                </button>
+                <button onclick="switchTab('progress')" id="tab-progress" class="tab-btn flex-1 py-3 px-4 font-bold text-gray-400 dark:text-gray-500 border-b-4 border-transparent transition-all hover:text-orange-500">
+                    📊 進度
+                </button>
+            </div>
+        </nav>
+
+        <!-- Game Section -->
+        <section id="section-game" class="max-w-4xl mx-auto p-4">
+            <!-- Round Progress -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-lg mb-4">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-gray-600 dark:text-gray-300 font-bold">第 <span id="roundNumber" class="text-orange-500">1</span> 回合</span>
+                    <span class="text-gray-500 dark:text-gray-400 text-sm">題目 <span id="questionNumber">1</span>/10</span>
+                </div>
+                <div class="flex justify-center gap-2" id="roundDots">
+                    <!-- 10 dots for round progress -->
+                </div>
+            </div>
+
+            <!-- Pizza Display Area -->
+            <div class="game-container bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-2xl mb-6">
+                <!-- Chef Character -->
+                <div class="text-center mb-4">
+                    <div id="chefCharacter" class="text-6xl inline-block animate-float">👨‍🍳</div>
+                    <div id="chefSpeech" class="bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 px-4 py-2 rounded-2xl inline-block mt-2 font-bold text-lg">
+                        歡迎來到披薩店！
+                    </div>
+                </div>
+
+                <!-- Question Display -->
+                <div id="questionArea" class="text-center py-6">
+                    <div class="text-gray-600 dark:text-gray-300 text-lg mb-2" id="storyText">
+                        客人訂購了披薩...
+                    </div>
+                    <div class="flex justify-center items-center gap-4 flex-wrap">
+                        <div class="bg-gradient-to-br from-orange-100 to-yellow-100 dark:from-orange-900 dark:to-yellow-900 rounded-2xl p-6 shadow-inner">
+                            <span id="num1" class="text-5xl md:text-6xl font-black text-orange-500">?</span>
+                        </div>
+                        <span class="text-4xl md:text-5xl font-black text-red-500">×</span>
+                        <div class="bg-gradient-to-br from-orange-100 to-yellow-100 dark:from-orange-900 dark:to-yellow-900 rounded-2xl p-6 shadow-inner">
+                            <span id="num2" class="text-5xl md:text-6xl font-black text-orange-500">?</span>
+                        </div>
+                        <span class="text-4xl md:text-5xl font-black text-gray-400">=</span>
+                        <div class="bg-gradient-to-br from-green-100 to-teal-100 dark:from-green-900 dark:to-teal-900 rounded-2xl p-6 shadow-inner min-w-[100px]">
+                            <span id="answerDisplay" class="text-5xl md:text-6xl font-black text-green-500">?</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pizza Visual -->
+                <div class="flex justify-center my-6">
+                    <div id="pizzaVisual" class="relative w-48 h-48 md:w-56 md:h-56 pizza-base rounded-full pizza-shadow flex items-center justify-center">
+                        <div id="pizzaToppings" class="absolute inset-0"></div>
+                        <div class="text-center z-10">
+                            <div id="pizzaEmoji" class="text-6xl">🍕</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Answer Input -->
+            <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-2xl">
+                <div class="grid grid-cols-5 gap-2 md:gap-3 mb-4">
+                    <button onclick="inputNumber(1)" class="number-btn text-2xl md:text-3xl font-black py-3 md:py-4 rounded-xl">1</button>
+                    <button onclick="inputNumber(2)" class="number-btn text-2xl md:text-3xl font-black py-3 md:py-4 rounded-xl">2</button>
+                    <button onclick="inputNumber(3)" class="number-btn text-2xl md:text-3xl font-black py-3 md:py-4 rounded-xl">3</button>
+                    <button onclick="inputNumber(4)" class="number-btn text-2xl md:text-3xl font-black py-3 md:py-4 rounded-xl">4</button>
+                    <button onclick="inputNumber(5)" class="number-btn text-2xl md:text-3xl font-black py-3 md:py-4 rounded-xl">5</button>
+                    <button onclick="inputNumber(6)" class="number-btn text-2xl md:text-3xl font-black py-3 md:py-4 rounded-xl">6</button>
+                    <button onclick="inputNumber(7)" class="number-btn text-2xl md:text-3xl font-black py-3 md:py-4 rounded-xl">7</button>
+                    <button onclick="inputNumber(8)" class="number-btn text-2xl md:text-3xl font-black py-3 md:py-4 rounded-xl">8</button>
+                    <button onclick="inputNumber(9)" class="number-btn text-2xl md:text-3xl font-black py-3 md:py-4 rounded-xl">9</button>
+                    <button onclick="inputNumber(0)" class="number-btn text-2xl md:text-3xl font-black py-3 md:py-4 rounded-xl">0</button>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="clearAnswer()" class="flex-1 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xl font-bold py-4 rounded-xl hover:bg-gray-300 dark:hover:bg-gray-600 transition-all">
+                        ⌫ 清除
+                    </button>
+                    <button onclick="submitAnswer()" class="flex-1 btn-primary text-white text-xl font-bold py-4 rounded-xl">
+                        ✓ 確認答案
+                    </button>
+                </div>
+            </div>
+
+            <!-- Difficulty Selector -->
+            <div class="mt-6 bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-lg">
+                <div class="text-center text-gray-600 dark:text-gray-300 font-bold mb-3">選擇乘法表</div>
+                <div class="flex flex-wrap justify-center gap-2">
+                    <button onclick="setMultiplier('all')" id="mult-all" class="mult-btn px-4 py-2 rounded-full font-bold bg-orange-500 text-white">全部</button>
+                    <button onclick="setMultiplier(2)" id="mult-2" class="mult-btn px-4 py-2 rounded-full font-bold bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">×2</button>
+                    <button onclick="setMultiplier(3)" id="mult-3" class="mult-btn px-4 py-2 rounded-full font-bold bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">×3</button>
+                    <button onclick="setMultiplier(4)" id="mult-4" class="mult-btn px-4 py-2 rounded-full font-bold bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">×4</button>
+                    <button onclick="setMultiplier(5)" id="mult-5" class="mult-btn px-4 py-2 rounded-full font-bold bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">×5</button>
+                    <button onclick="setMultiplier(6)" id="mult-6" class="mult-btn px-4 py-2 rounded-full font-bold bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">×6</button>
+                    <button onclick="setMultiplier(7)" id="mult-7" class="mult-btn px-4 py-2 rounded-full font-bold bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">×7</button>
+                    <button onclick="setMultiplier(8)" id="mult-8" class="mult-btn px-4 py-2 rounded-full font-bold bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">×8</button>
+                    <button onclick="setMultiplier(9)" id="mult-9" class="mult-btn px-4 py-2 rounded-full font-bold bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">×9</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Shop Section -->
+        <section id="section-shop" class="max-w-4xl mx-auto p-4 hidden">
+            <h2 class="text-2xl font-black text-center text-orange-600 dark:text-orange-400 mb-6">🛒 披薩商店</h2>
+
+            <!-- Shop Categories -->
+            <div class="space-y-6">
+                <!-- Chefs -->
+                <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-xl">
+                    <h3 class="text-xl font-bold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
+                        <span class="text-2xl">👨‍🍳</span> 廚師角色
+                    </h3>
+                    <div id="chefShop" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <!-- Dynamically filled -->
+                    </div>
+                </div>
+
+                <!-- Pizza Styles -->
+                <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-xl">
+                    <h3 class="text-xl font-bold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
+                        <span class="text-2xl">🍕</span> 披薩款式
+                    </h3>
+                    <div id="pizzaShop" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <!-- Dynamically filled -->
+                    </div>
+                </div>
+
+                <!-- Decorations -->
+                <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-xl">
+                    <h3 class="text-xl font-bold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
+                        <span class="text-2xl">🎨</span> 裝飾道具
+                    </h3>
+                    <div id="decorShop" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <!-- Dynamically filled -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress Section -->
+        <section id="section-progress" class="max-w-4xl mx-auto p-4 hidden">
+            <h2 class="text-2xl font-black text-center text-orange-600 dark:text-orange-400 mb-6">📊 學習進度</h2>
+
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-lg text-center">
+                    <div class="text-3xl mb-2">✅</div>
+                    <div id="totalCorrect" class="text-2xl font-black text-green-500">0</div>
+                    <div class="text-gray-500 dark:text-gray-400 text-sm">答對題數</div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-lg text-center">
+                    <div class="text-3xl mb-2">📝</div>
+                    <div id="totalAttempts" class="text-2xl font-black text-blue-500">0</div>
+                    <div class="text-gray-500 dark:text-gray-400 text-sm">總題目數</div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-lg text-center">
+                    <div class="text-3xl mb-2">🎯</div>
+                    <div id="accuracy" class="text-2xl font-black text-purple-500">0%</div>
+                    <div class="text-gray-500 dark:text-gray-400 text-sm">正確率</div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-lg text-center">
+                    <div class="text-3xl mb-2">🔥</div>
+                    <div id="bestStreak" class="text-2xl font-black text-orange-500">0</div>
+                    <div class="text-gray-500 dark:text-gray-400 text-sm">最佳連勝</div>
+                </div>
+            </div>
+
+            <!-- Multiplication Table Progress -->
+            <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-xl">
+                <h3 class="text-xl font-bold text-gray-700 dark:text-gray-300 mb-4">乘法表掌握程度</h3>
+                <div id="tableProgress" class="space-y-3">
+                    <!-- Dynamically filled -->
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-xl mt-6">
+                <h3 class="text-xl font-bold text-gray-700 dark:text-gray-300 mb-4">最近練習</h3>
+                <div id="recentActivity" class="space-y-2 max-h-64 overflow-y-auto">
+                    <!-- Dynamically filled -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Result Modal (Quick feedback) -->
+    <div id="resultModal" class="fixed inset-0 bg-black/50 modal-backdrop hidden items-center justify-center z-50 p-4">
+        <div id="resultContent" class="bg-white dark:bg-gray-800 rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl animate-bounce-in">
+            <div id="resultEmoji" class="text-8xl mb-4">🎉</div>
+            <div id="resultTitle" class="text-2xl font-black text-green-500 mb-2">太棒了！</div>
+            <div id="resultMessage" class="text-gray-600 dark:text-gray-300 mb-4">答對了！</div>
+            <div id="coinReward" class="flex items-center justify-center gap-2 bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300 px-4 py-2 rounded-full mb-4">
+                <span class="text-xl">🪙</span>
+                <span class="font-bold">+10</span>
+            </div>
+            <button onclick="closeResultModal()" class="btn-primary text-white text-lg font-bold py-3 px-8 rounded-xl">
+                繼續挑戰！
+            </button>
+        </div>
+    </div>
+
+    <!-- Round Summary Modal -->
+    <div id="roundSummaryModal" class="fixed inset-0 bg-black/60 modal-backdrop hidden items-center justify-center z-50 p-4 overflow-y-auto">
+        <div id="roundSummaryContent" class="bg-gradient-to-br from-orange-50 to-yellow-50 dark:from-gray-800 dark:to-gray-900 rounded-3xl p-6 max-w-md w-full text-center shadow-2xl my-8">
+            <!-- Header -->
+            <div id="summaryHeader" class="mb-6">
+                <div id="summaryEmoji" class="text-7xl mb-3">🍕</div>
+                <h2 id="summaryTitle" class="text-2xl font-black text-orange-600 dark:text-orange-400">回合結束！</h2>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="summary-stat bg-white dark:bg-gray-700 rounded-2xl p-4 shadow-lg">
+                    <div class="text-3xl mb-1">✅</div>
+                    <div id="summaryCorrect" class="text-3xl font-black text-green-500">0</div>
+                    <div class="text-gray-500 dark:text-gray-400 text-sm">答對</div>
+                </div>
+                <div class="summary-stat bg-white dark:bg-gray-700 rounded-2xl p-4 shadow-lg">
+                    <div class="text-3xl mb-1">❌</div>
+                    <div id="summaryWrong" class="text-3xl font-black text-red-400">0</div>
+                    <div class="text-gray-500 dark:text-gray-400 text-sm">答錯</div>
+                </div>
+                <div class="summary-stat bg-white dark:bg-gray-700 rounded-2xl p-4 shadow-lg">
+                    <div class="text-3xl mb-1">🎯</div>
+                    <div id="summaryAccuracy" class="text-3xl font-black text-purple-500">0%</div>
+                    <div class="text-gray-500 dark:text-gray-400 text-sm">正確率</div>
+                </div>
+                <div class="summary-stat bg-white dark:bg-gray-700 rounded-2xl p-4 shadow-lg">
+                    <div class="text-3xl mb-1">🪙</div>
+                    <div id="summaryCoins" class="text-3xl font-black text-yellow-500">0</div>
+                    <div class="text-gray-500 dark:text-gray-400 text-sm">獲得金幣</div>
+                </div>
+            </div>
+
+            <!-- XP Earned -->
+            <div class="summary-stat bg-gradient-to-r from-purple-100 to-pink-100 dark:from-purple-900/50 dark:to-pink-900/50 rounded-2xl p-4 mb-4">
+                <div class="flex items-center justify-center gap-3">
+                    <span class="text-3xl">⭐</span>
+                    <div class="text-left">
+                        <div class="text-sm text-purple-600 dark:text-purple-300 font-bold">獲得經驗值</div>
+                        <div id="summaryXP" class="text-2xl font-black text-purple-500">+0 XP</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Level Up Section -->
+            <div id="levelUpSection" class="hidden mb-4">
+                <div class="bg-gradient-to-r from-yellow-400 to-orange-400 rounded-2xl p-4 animate-pulse-glow">
+                    <div class="text-4xl mb-2 animate-level-up">🎉</div>
+                    <div class="text-white font-black text-xl">恭喜升級！</div>
+                    <div class="flex items-center justify-center gap-2 mt-2">
+                        <span id="oldLevel" class="text-white/70 text-lg">Lv.1</span>
+                        <span class="text-white text-2xl">→</span>
+                        <span id="newLevel" class="text-white text-2xl font-black">Lv.2</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Star Rating -->
+            <div class="summary-stat mb-6">
+                <div class="text-gray-600 dark:text-gray-300 font-bold mb-2">評價</div>
+                <div id="starRating" class="flex justify-center gap-1 text-4xl">
+                    <!-- Stars will be added dynamically -->
+                </div>
+                <div id="ratingText" class="text-gray-500 dark:text-gray-400 mt-2">繼續努力！</div>
+            </div>
+
+            <!-- Questions Review -->
+            <div class="summary-stat bg-white dark:bg-gray-700 rounded-2xl p-4 mb-6 text-left max-h-48 overflow-y-auto">
+                <div class="text-gray-600 dark:text-gray-300 font-bold mb-3 text-center">題目回顧</div>
+                <div id="questionsReview" class="space-y-2">
+                    <!-- Questions will be listed here -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-3">
+                <button onclick="closeRoundSummary()" class="flex-1 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 font-bold py-3 rounded-xl hover:bg-gray-300 dark:hover:bg-gray-500 transition-all">
+                    🛒 去商店
+                </button>
+                <button onclick="startNewRound()" class="flex-1 btn-primary text-white font-bold py-3 rounded-xl">
+                    🚀 下一回合
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Purchase Modal -->
+    <div id="purchaseModal" class="fixed inset-0 bg-black/50 modal-backdrop hidden items-center justify-center z-50 p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
+            <div id="purchaseEmoji" class="text-6xl mb-4">🍕</div>
+            <div id="purchaseTitle" class="text-xl font-black text-gray-700 dark:text-gray-300 mb-2">購買確認</div>
+            <div id="purchaseMessage" class="text-gray-600 dark:text-gray-400 mb-4">確定要購買嗎？</div>
+            <div id="purchasePrice" class="flex items-center justify-center gap-2 text-xl font-bold text-yellow-600 mb-6">
+                <span>🪙</span>
+                <span>100</span>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closePurchaseModal()" class="flex-1 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-bold py-3 rounded-xl">
+                    取消
+                </button>
+                <button onclick="confirmPurchase()" class="flex-1 btn-primary text-white font-bold py-3 rounded-xl">
+                    購買
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====== SOUND ENGINE (Web Audio API) ======
+        const SFX = (() => {
+            let audioCtx = null;
+
+            function ctx() {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                return audioCtx;
+            }
+
+            function play(frequency, type, duration, volume, ramp) {
+                try {
+                    const c = ctx();
+                    const osc = c.createOscillator();
+                    const gain = c.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(frequency, c.currentTime);
+                    if (ramp) {
+                        osc.frequency.exponentialRampToValueAtTime(ramp, c.currentTime + duration);
+                    }
+                    gain.gain.setValueAtTime(volume, c.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(c.destination);
+                    osc.start(c.currentTime);
+                    osc.stop(c.currentTime + duration);
+                } catch (e) { /* silent fail */ }
+            }
+
+            function playSequence(notes, interval) {
+                notes.forEach((note, i) => {
+                    setTimeout(() => {
+                        play(note[0], note[1] || 'sine', note[2] || 0.15, note[3] || 0.3, note[4]);
+                    }, i * interval);
+                });
+            }
+
+            return {
+                // Number key tap — short blip
+                tap() {
+                    play(880, 'sine', 0.06, 0.15);
+                },
+
+                // Clear / delete
+                clear() {
+                    play(300, 'triangle', 0.1, 0.15, 200);
+                },
+
+                // Correct answer — happy ascending
+                correct() {
+                    playSequence([
+                        [523, 'sine', 0.12, 0.3],
+                        [659, 'sine', 0.12, 0.3],
+                        [784, 'sine', 0.2, 0.35],
+                    ], 100);
+                },
+
+                // Wrong answer — descending buzz
+                wrong() {
+                    playSequence([
+                        [350, 'square', 0.15, 0.15],
+                        [250, 'square', 0.25, 0.12],
+                    ], 120);
+                },
+
+                // Coin earned — classic coin ding
+                coin() {
+                    playSequence([
+                        [988, 'sine', 0.08, 0.25],
+                        [1319, 'sine', 0.3, 0.25],
+                    ], 80);
+                },
+
+                // Level up — triumphant fanfare
+                levelUp() {
+                    playSequence([
+                        [523, 'sine', 0.15, 0.3],
+                        [659, 'sine', 0.15, 0.3],
+                        [784, 'sine', 0.15, 0.3],
+                        [1047, 'sine', 0.4, 0.35],
+                    ], 130);
+                },
+
+                // Round complete — celebration jingle
+                roundComplete() {
+                    playSequence([
+                        [523, 'triangle', 0.12, 0.25],
+                        [587, 'triangle', 0.12, 0.25],
+                        [659, 'triangle', 0.12, 0.25],
+                        [784, 'triangle', 0.12, 0.25],
+                        [1047, 'sine', 0.35, 0.3],
+                    ], 110);
+                },
+
+                // Purchase — cash register
+                purchase() {
+                    playSequence([
+                        [800, 'sine', 0.05, 0.2],
+                        [1200, 'sine', 0.05, 0.2],
+                        [800, 'sine', 0.05, 0.2],
+                        [1600, 'sine', 0.25, 0.3],
+                    ], 70);
+                },
+
+                // Streak fire — power-up swoosh
+                streak() {
+                    play(400, 'sawtooth', 0.3, 0.15, 1200);
+                },
+
+                // Star appear
+                star() {
+                    play(1200, 'sine', 0.25, 0.2, 1800);
+                },
+
+                // Button hover (subtle)
+                hover() {
+                    play(600, 'sine', 0.03, 0.05);
+                }
+            };
+        })();
+
+        // Mute toggle state
+        let soundEnabled = true;
+
+        // Wrapper that checks mute
+        function sfx(name) {
+            if (soundEnabled && SFX[name]) SFX[name]();
+        }
+
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+            document.body.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+                document.body.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.body.classList.remove('dark');
+            }
+        });
+
+        // Game State
+        let gameState = {
+            coins: 0,
+            xp: 0,
+            level: 1,
+            xpToNextLevel: 100,
+            streak: 0,
+            bestStreak: 0,
+            totalCorrect: 0,
+            totalAttempts: 0,
+            currentAnswer: '',
+            num1: 0,
+            num2: 0,
+            correctAnswer: 0,
+            selectedMultiplier: 'all',
+            currentChef: '👨‍🍳',
+            currentPizza: '🍕',
+            tableProgress: {},
+            recentActivity: [],
+            unlockedItems: {
+                chefs: ['👨‍🍳'],
+                pizzas: ['🍕'],
+                decors: []
+            },
+            // Round system
+            currentRound: 1,
+            questionsInRound: 0,
+            roundCorrect: 0,
+            roundWrong: 0,
+            roundCoins: 0,
+            roundXP: 0,
+            roundQuestions: [],
+            questionsPerRound: 10
+        };
+
+        // Shop Items
+        const shopItems = {
+            chefs: [
+                { emoji: '👨‍🍳', name: '經典廚師', price: 0, unlocked: true },
+                { emoji: '👩‍🍳', name: '女廚師', price: 50, unlocked: false },
+                { emoji: '🧑‍🍳', name: '年輕廚師', price: 100, unlocked: false },
+                { emoji: '🤖', name: '機器人廚師', price: 200, unlocked: false },
+                { emoji: '🦊', name: '狐狸廚師', price: 300, unlocked: false },
+                { emoji: '🐻', name: '熊熊廚師', price: 400, unlocked: false },
+                { emoji: '🐰', name: '兔子廚師', price: 500, unlocked: false },
+                { emoji: '🦁', name: '獅子廚師', price: 600, unlocked: false }
+            ],
+            pizzas: [
+                { emoji: '🍕', name: '經典披薩', price: 0, unlocked: true },
+                { emoji: '🍔', name: '漢堡風格', price: 80, unlocked: false },
+                { emoji: '🌮', name: '墨西哥風', price: 150, unlocked: false },
+                { emoji: '🍣', name: '壽司披薩', price: 250, unlocked: false },
+                { emoji: '🥗', name: '沙拉披薩', price: 350, unlocked: false },
+                { emoji: '🍩', name: '甜甜圈披薩', price: 450, unlocked: false },
+                { emoji: '🎂', name: '蛋糕披薩', price: 550, unlocked: false },
+                { emoji: '🌈', name: '彩虹披薩', price: 700, unlocked: false }
+            ],
+            decors: [
+                { emoji: '⭐', name: '金星徽章', price: 100, unlocked: false },
+                { emoji: '👑', name: '皇冠', price: 200, unlocked: false },
+                { emoji: '🏆', name: '獎杯', price: 300, unlocked: false },
+                { emoji: '🎪', name: '派對帽', price: 400, unlocked: false },
+                { emoji: '🌟', name: '閃亮星星', price: 500, unlocked: false },
+                { emoji: '💎', name: '鑽石', price: 800, unlocked: false },
+                { emoji: '🚀', name: '火箭', price: 1000, unlocked: false },
+                { emoji: '🌙', name: '月亮', price: 1500, unlocked: false }
+            ]
+        };
+
+        // Story templates for questions
+        const storyTemplates = [
+            { template: '客人訂購了 {n1} 個披薩，每個有 {n2} 片，總共有幾片？', unit: '片' },
+            { template: '我們要做 {n1} 份訂單，每份需要 {n2} 個配料，總共需要幾個？', unit: '個' },
+            { template: '有 {n1} 桌客人，每桌點 {n2} 杯飲料，總共幾杯？', unit: '杯' },
+            { template: '披薩店每天賣 {n1} 個披薩，{n2} 天賣出幾個？', unit: '個' },
+            { template: '一個披薩切成 {n2} 片，{n1} 個披薩有幾片？', unit: '片' },
+            { template: '每個披薩放 {n2} 顆番茄，{n1} 個披薩需要幾顆？', unit: '顆' },
+            { template: '有 {n1} 位小朋友，每人吃 {n2} 片披薩，總共幾片？', unit: '片' },
+            { template: '廚師每小時做 {n2} 個披薩，{n1} 小時做幾個？', unit: '個' }
+        ];
+
+        // Calculate XP needed for each level
+        function getXPForLevel(level) {
+            return Math.floor(100 * Math.pow(1.3, level - 1));
+        }
+
+        // Initialize game
+        function initGame() {
+            // Initialize table progress
+            for (let i = 2; i <= 9; i++) {
+                gameState.tableProgress[i] = { correct: 0, attempts: 0 };
+            }
+
+            gameState.xpToNextLevel = getXPForLevel(gameState.level);
+            initRoundDots();
+            generateQuestion();
+            renderShop();
+            updateUI();
+        }
+
+        // Initialize round progress dots
+        function initRoundDots() {
+            const container = document.getElementById('roundDots');
+            container.innerHTML = '';
+            for (let i = 0; i < gameState.questionsPerRound; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'round-progress-dot w-6 h-6 md:w-8 md:h-8 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-xs font-bold text-gray-500';
+                dot.id = `dot-${i}`;
+                dot.textContent = i + 1;
+                container.appendChild(dot);
+            }
+            updateRoundDots();
+        }
+
+        // Update round progress dots
+        function updateRoundDots() {
+            for (let i = 0; i < gameState.questionsPerRound; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (!dot) continue;
+
+                dot.className = 'round-progress-dot w-6 h-6 md:w-8 md:h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all';
+
+                if (i < gameState.questionsInRound) {
+                    // Already answered
+                    const question = gameState.roundQuestions[i];
+                    if (question && question.isCorrect) {
+                        dot.className += ' correct text-white';
+                        dot.textContent = '✓';
+                    } else {
+                        dot.className += ' wrong text-white';
+                        dot.textContent = '✗';
+                    }
+                } else if (i === gameState.questionsInRound) {
+                    // Current question
+                    dot.className += ' current text-white';
+                    dot.textContent = i + 1;
+                } else {
+                    // Upcoming
+                    dot.className += ' bg-gray-200 dark:bg-gray-600 text-gray-500';
+                    dot.textContent = i + 1;
+                }
+            }
+        }
+
+        // Generate new question
+        function generateQuestion() {
+            let multiplier;
+            if (gameState.selectedMultiplier === 'all') {
+                multiplier = Math.floor(Math.random() * 8) + 2; // 2-9
+            } else {
+                multiplier = gameState.selectedMultiplier;
+            }
+
+            gameState.num1 = Math.floor(Math.random() * 9) + 1; // 1-9
+            gameState.num2 = multiplier;
+
+            // Randomly swap for variety
+            if (Math.random() > 0.5) {
+                [gameState.num1, gameState.num2] = [gameState.num2, gameState.num1];
+            }
+
+            gameState.correctAnswer = gameState.num1 * gameState.num2;
+            gameState.currentAnswer = '';
+
+            // Update story
+            const story = storyTemplates[Math.floor(Math.random() * storyTemplates.length)];
+            const storyText = story.template.replace('{n1}', gameState.num1).replace('{n2}', gameState.num2);
+            document.getElementById('storyText').textContent = storyText;
+
+            // Update display
+            document.getElementById('num1').textContent = gameState.num1;
+            document.getElementById('num2').textContent = gameState.num2;
+            document.getElementById('answerDisplay').textContent = '?';
+            document.getElementById('questionNumber').textContent = gameState.questionsInRound + 1;
+
+            // Animate pizza
+            const pizzaVisual = document.getElementById('pizzaVisual');
+            pizzaVisual.classList.add('animate-wiggle');
+            setTimeout(() => pizzaVisual.classList.remove('animate-wiggle'), 500);
+
+            // Update chef speech
+            const speeches = [
+                '來算算看吧！',
+                '動動腦筋！',
+                '你可以的！',
+                '加油！',
+                '這題難不倒你！',
+                '仔細想想喔～'
+            ];
+            document.getElementById('chefSpeech').textContent = speeches[Math.floor(Math.random() * speeches.length)];
+
+            updateRoundDots();
+        }
+
+        // Input number
+        function inputNumber(num) {
+            if (gameState.currentAnswer.length < 3) {
+                gameState.currentAnswer += num.toString();
+                document.getElementById('answerDisplay').textContent = gameState.currentAnswer;
+                sfx('tap');
+
+                // Visual feedback
+                const display = document.getElementById('answerDisplay');
+                display.classList.add('animate-bounce-in');
+                setTimeout(() => display.classList.remove('animate-bounce-in'), 300);
+            }
+        }
+
+        // Clear answer
+        function clearAnswer() {
+            gameState.currentAnswer = '';
+            document.getElementById('answerDisplay').textContent = '?';
+            sfx('clear');
+        }
+
+        // Submit answer
+        function submitAnswer() {
+            if (gameState.currentAnswer === '') return;
+
+            const userAnswer = parseInt(gameState.currentAnswer);
+            const isCorrect = userAnswer === gameState.correctAnswer;
+
+            gameState.totalAttempts++;
+            gameState.questionsInRound++;
+
+            // Track this question for round summary
+            gameState.roundQuestions.push({
+                num1: gameState.num1,
+                num2: gameState.num2,
+                userAnswer: userAnswer,
+                correctAnswer: gameState.correctAnswer,
+                isCorrect: isCorrect
+            });
+
+            // Track progress for this multiplication table
+            const tableNum = Math.max(gameState.num1, gameState.num2);
+            if (gameState.tableProgress[tableNum]) {
+                gameState.tableProgress[tableNum].attempts++;
+                if (isCorrect) {
+                    gameState.tableProgress[tableNum].correct++;
+                }
+            }
+
+            // Add to recent activity
+            gameState.recentActivity.unshift({
+                question: `${gameState.num1} × ${gameState.num2}`,
+                userAnswer: userAnswer,
+                correctAnswer: gameState.correctAnswer,
+                isCorrect: isCorrect,
+                time: new Date().toLocaleTimeString()
+            });
+            if (gameState.recentActivity.length > 20) {
+                gameState.recentActivity.pop();
+            }
+
+            if (isCorrect) {
+                handleCorrectAnswer();
+            } else {
+                handleWrongAnswer();
+            }
+
+            updateUI();
+            updateRoundDots();
+
+            // Check if round is complete
+            if (gameState.questionsInRound >= gameState.questionsPerRound) {
+                setTimeout(() => {
+                    showRoundSummary();
+                }, 1500);
+            }
+        }
+
+        // Handle correct answer
+        function handleCorrectAnswer() {
+            gameState.totalCorrect++;
+            gameState.roundCorrect++;
+            gameState.streak++;
+            if (gameState.streak > gameState.bestStreak) {
+                gameState.bestStreak = gameState.streak;
+            }
+
+            // Calculate rewards
+            let coinReward = 10;
+            let xpReward = 10;
+            let bonusText = '';
+
+            if (gameState.streak >= 10) {
+                coinReward = 30;
+                xpReward = 25;
+                bonusText = '🔥 超級連勝！';
+            } else if (gameState.streak >= 5) {
+                coinReward = 20;
+                xpReward = 15;
+                bonusText = '🔥 連勝獎勵！';
+            }
+
+            gameState.coins += coinReward;
+            gameState.roundCoins += coinReward;
+            gameState.xp += xpReward;
+            gameState.roundXP += xpReward;
+
+            // Check for level up (will be shown in round summary)
+            checkLevelUp(false);
+
+            // Sound effects
+            sfx('correct');
+            setTimeout(() => sfx('coin'), 300);
+            if (gameState.streak === 5 || gameState.streak === 10) {
+                setTimeout(() => sfx('streak'), 500);
+            }
+
+            // Show quick result (not the full modal for round-based play)
+            showQuickResult(true, coinReward, bonusText);
+
+            // Celebrate animation
+            document.getElementById('chefCharacter').classList.add('animate-celebrate');
+            setTimeout(() => {
+                document.getElementById('chefCharacter').classList.remove('animate-celebrate');
+            }, 500);
+        }
+
+        // Handle wrong answer
+        function handleWrongAnswer() {
+            gameState.streak = 0;
+            gameState.roundWrong++;
+
+            sfx('wrong');
+
+            // Show quick result
+            showQuickResult(false, 0, `正確答案：${gameState.correctAnswer}`);
+
+            // Shake animation
+            document.getElementById('pizzaVisual').classList.add('animate-shake');
+            setTimeout(() => {
+                document.getElementById('pizzaVisual').classList.remove('animate-shake');
+            }, 400);
+        }
+
+        // Show quick result feedback
+        function showQuickResult(isCorrect, coins, message) {
+            const chefSpeech = document.getElementById('chefSpeech');
+
+            if (isCorrect) {
+                const messages = ['太棒了！', '正確！🎉', '厲害！', '完美！✨', '讚！'];
+                chefSpeech.textContent = messages[Math.floor(Math.random() * messages.length)] + (message ? ' ' + message : '');
+                chefSpeech.className = 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 px-4 py-2 rounded-2xl inline-block mt-2 font-bold text-lg';
+
+                // Small confetti for correct
+                createMiniConfetti();
+            } else {
+                chefSpeech.textContent = '沒關係！' + message;
+                chefSpeech.className = 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 px-4 py-2 rounded-2xl inline-block mt-2 font-bold text-lg';
+            }
+
+            // Continue to next question after delay (if round not complete)
+            if (gameState.questionsInRound < gameState.questionsPerRound) {
+                setTimeout(() => {
+                    chefSpeech.className = 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 px-4 py-2 rounded-2xl inline-block mt-2 font-bold text-lg';
+                    generateQuestion();
+                }, 1200);
+            }
+        }
+
+        // Create mini confetti
+        function createMiniConfetti() {
+            const emojis = ['⭐', '✨', '💫'];
+            for (let i = 0; i < 8; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = (40 + Math.random() * 20) + 'vw';
+                confetti.style.top = '30vh';
+                confetti.style.fontSize = '20px';
+                confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                document.body.appendChild(confetti);
+
+                const animation = confetti.animate([
+                    { transform: 'translateY(0) scale(0)', opacity: 0 },
+                    { transform: `translateY(-50px) scale(1.5)`, opacity: 1, offset: 0.3 },
+                    { transform: `translateY(100px) scale(0.5)`, opacity: 0 }
+                ], {
+                    duration: 1000,
+                    easing: 'ease-out'
+                });
+
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+
+        // Check for level up
+        function checkLevelUp(showNow) {
+            let leveledUp = false;
+            let oldLevel = gameState.level;
+
+            while (gameState.xp >= gameState.xpToNextLevel) {
+                gameState.xp -= gameState.xpToNextLevel;
+                gameState.level++;
+                gameState.xpToNextLevel = getXPForLevel(gameState.level);
+                leveledUp = true;
+            }
+
+            return { leveledUp, oldLevel, newLevel: gameState.level };
+        }
+
+        // Show round summary
+        function showRoundSummary() {
+            const modal = document.getElementById('roundSummaryModal');
+            const accuracy = Math.round((gameState.roundCorrect / gameState.questionsPerRound) * 100);
+
+            // Check for level up
+            const levelUpInfo = checkLevelUp(true);
+
+            // Update summary content
+            document.getElementById('summaryCorrect').textContent = gameState.roundCorrect;
+            document.getElementById('summaryWrong').textContent = gameState.roundWrong;
+            document.getElementById('summaryAccuracy').textContent = accuracy + '%';
+            document.getElementById('summaryCoins').textContent = gameState.roundCoins;
+            document.getElementById('summaryXP').textContent = '+' + gameState.roundXP + ' XP';
+
+            // Set header based on performance
+            const emojiEl = document.getElementById('summaryEmoji');
+            const titleEl = document.getElementById('summaryTitle');
+
+            if (accuracy >= 90) {
+                emojiEl.textContent = '🏆';
+                titleEl.textContent = '太厲害了！';
+            } else if (accuracy >= 70) {
+                emojiEl.textContent = '🎉';
+                titleEl.textContent = '做得很好！';
+            } else if (accuracy >= 50) {
+                emojiEl.textContent = '👍';
+                titleEl.textContent = '繼續加油！';
+            } else {
+                emojiEl.textContent = '💪';
+                titleEl.textContent = '多練習會更好！';
+            }
+
+            // Star rating
+            const starContainer = document.getElementById('starRating');
+            starContainer.innerHTML = '';
+            let stars = 0;
+            if (accuracy >= 90) stars = 3;
+            else if (accuracy >= 70) stars = 2;
+            else if (accuracy >= 50) stars = 1;
+
+            for (let i = 0; i < 3; i++) {
+                const star = document.createElement('span');
+                star.className = 'inline-block';
+                if (i < stars) {
+                    star.textContent = '⭐';
+                    star.classList.add('animate-star-spin');
+                    star.style.animationDelay = (i * 0.2) + 's';
+                } else {
+                    star.textContent = '☆';
+                    star.classList.add('text-gray-300', 'dark:text-gray-600');
+                }
+                starContainer.appendChild(star);
+            }
+
+            // Rating text
+            const ratingTexts = ['需要更多練習', '不錯的開始！', '很棒！', '完美表現！'];
+            document.getElementById('ratingText').textContent = ratingTexts[stars];
+
+            // Level up section
+            const levelUpSection = document.getElementById('levelUpSection');
+            if (levelUpInfo.leveledUp) {
+                levelUpSection.classList.remove('hidden');
+                document.getElementById('oldLevel').textContent = 'Lv.' + levelUpInfo.oldLevel;
+                document.getElementById('newLevel').textContent = 'Lv.' + levelUpInfo.newLevel;
+                setTimeout(() => sfx('levelUp'), 600);
+            } else {
+                levelUpSection.classList.add('hidden');
+            }
+
+            // Questions review
+            const reviewContainer = document.getElementById('questionsReview');
+            reviewContainer.innerHTML = '';
+            gameState.roundQuestions.forEach((q, i) => {
+                const div = document.createElement('div');
+                div.className = `flex items-center justify-between p-2 rounded-lg ${q.isCorrect ? 'bg-green-50 dark:bg-green-900/30' : 'bg-red-50 dark:bg-red-900/30'}`;
+                div.innerHTML = `
+                    <span class="font-bold text-gray-700 dark:text-gray-300">${q.num1} × ${q.num2} = ${q.userAnswer}</span>
+                    <span class="${q.isCorrect ? 'text-green-500' : 'text-red-500'}">${q.isCorrect ? '✓' : '✗ (' + q.correctAnswer + ')'}</span>
+                `;
+                reviewContainer.appendChild(div);
+            });
+
+            // Show modal
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            // Sound for round complete
+            sfx('roundComplete');
+
+            // Animate stats appearing with star sounds
+            const stats = document.querySelectorAll('.summary-stat');
+            stats.forEach((stat, i) => {
+                setTimeout(() => {
+                    stat.classList.add('show');
+                    if (i < 4) sfx('tap');
+                }, i * 150);
+            });
+
+            // Star sounds
+            if (stars > 0) {
+                for (let s = 0; s < stars; s++) {
+                    setTimeout(() => sfx('star'), 1200 + s * 250);
+                }
+            }
+
+            // Big confetti for good performance
+            if (accuracy >= 70) {
+                createConfetti();
+            }
+
+            updateUI();
+        }
+
+        // Close round summary and go to shop
+        function closeRoundSummary() {
+            const modal = document.getElementById('roundSummaryModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            switchTab('shop');
+        }
+
+        // Start new round
+        function startNewRound() {
+            gameState.currentRound++;
+            gameState.questionsInRound = 0;
+            gameState.roundCorrect = 0;
+            gameState.roundWrong = 0;
+            gameState.roundCoins = 0;
+            gameState.roundXP = 0;
+            gameState.roundQuestions = [];
+
+            // Reset stats animation
+            document.querySelectorAll('.summary-stat').forEach(stat => {
+                stat.classList.remove('show');
+            });
+
+            const modal = document.getElementById('roundSummaryModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+
+            document.getElementById('roundNumber').textContent = gameState.currentRound;
+            initRoundDots();
+            generateQuestion();
+            updateUI();
+        }
+
+        // Create confetti effect
+        function createConfetti() {
+            const emojis = ['🎉', '⭐', '🌟', '✨', '💫', '🍕', '🎊'];
+
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-20px';
+                confetti.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                document.body.appendChild(confetti);
+
+                const animation = confetti.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(100vh) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 2000 + 2000,
+                    easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                });
+
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+
+        // Show result modal (for single question feedback - legacy)
+        function showResultModal(isCorrect, coins, message) {
+            const modal = document.getElementById('resultModal');
+            const emoji = document.getElementById('resultEmoji');
+            const title = document.getElementById('resultTitle');
+            const msg = document.getElementById('resultMessage');
+            const coinReward = document.getElementById('coinReward');
+
+            if (isCorrect) {
+                const emojis = ['🎉', '🌟', '✨', '🏆', '👏', '🎊'];
+                emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                title.textContent = ['太棒了！', '正確！', '厲害！', '完美！', '讚！'][Math.floor(Math.random() * 5)];
+                title.className = 'text-2xl font-black text-green-500 mb-2';
+                msg.textContent = message || '繼續保持！';
+                coinReward.innerHTML = `<span class="text-xl">🪙</span><span class="font-bold">+${coins}</span>`;
+                coinReward.classList.remove('hidden');
+            } else {
+                emoji.textContent = '😅';
+                title.textContent = '再試試看！';
+                title.className = 'text-2xl font-black text-orange-500 mb-2';
+                msg.textContent = message;
+                coinReward.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('resultContent').classList.add('animate-bounce-in');
+        }
+
+        // Close result modal
+        function closeResultModal() {
+            const modal = document.getElementById('resultModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            generateQuestion();
+        }
+
+        // Set multiplier
+        function setMultiplier(mult) {
+            gameState.selectedMultiplier = mult;
+
+            // Update button styles
+            document.querySelectorAll('.mult-btn').forEach(btn => {
+                btn.classList.remove('bg-orange-500', 'text-white');
+                btn.classList.add('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+            });
+
+            const activeBtn = document.getElementById(`mult-${mult}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+                activeBtn.classList.add('bg-orange-500', 'text-white');
+            }
+
+            // Reset round when changing multiplier
+            if (gameState.questionsInRound > 0) {
+                startNewRound();
+            } else {
+                generateQuestion();
+            }
+        }
+
+        // Switch tabs
+        function switchTab(tab) {
+            // Hide all sections
+            document.querySelectorAll('[id^="section-"]').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            // Show selected section
+            document.getElementById(`section-${tab}`).classList.remove('hidden');
+
+            // Update tab styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-orange-600', 'dark:text-orange-400', 'border-orange-500');
+                btn.classList.add('text-gray-400', 'dark:text-gray-500', 'border-transparent');
+            });
+
+            const activeTab = document.getElementById(`tab-${tab}`);
+            activeTab.classList.remove('text-gray-400', 'dark:text-gray-500', 'border-transparent');
+            activeTab.classList.add('text-orange-600', 'dark:text-orange-400', 'border-orange-500');
+
+            // Refresh content
+            if (tab === 'progress') {
+                renderProgress();
+            } else if (tab === 'shop') {
+                renderShop();
+            }
+        }
+
+        // Render shop
+        function renderShop() {
+            renderShopCategory('chefShop', shopItems.chefs, 'chefs');
+            renderShopCategory('pizzaShop', shopItems.pizzas, 'pizzas');
+            renderShopCategory('decorShop', shopItems.decors, 'decors');
+        }
+
+        function renderShopCategory(containerId, items, category) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            items.forEach((item, index) => {
+                const isUnlocked = gameState.unlockedItems[category].includes(item.emoji);
+                const isEquipped = (category === 'chefs' && gameState.currentChef === item.emoji) ||
+                                   (category === 'pizzas' && gameState.currentPizza === item.emoji);
+                const canAfford = gameState.coins >= item.price;
+
+                const div = document.createElement('div');
+                div.className = `shop-item bg-gradient-to-br ${isUnlocked ? 'from-green-50 to-teal-50 dark:from-green-900/30 dark:to-teal-900/30' : 'from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-600'} rounded-2xl p-4 text-center cursor-pointer border-2 ${isEquipped ? 'border-orange-500' : 'border-transparent'} ${!isUnlocked && !canAfford ? 'opacity-60' : ''}`;
+
+                div.innerHTML = `
+                    <div class="text-4xl mb-2 ${!isUnlocked ? 'grayscale' : ''}">${item.emoji}</div>
+                    <div class="font-bold text-gray-700 dark:text-gray-300 text-sm">${item.name}</div>
+                    ${isUnlocked ?
+                        (isEquipped ? '<div class="text-xs text-orange-500 font-bold mt-1">使用中 ✓</div>' : '<div class="text-xs text-green-500 font-bold mt-1">已解鎖</div>')
+                        : `<div class="flex items-center justify-center gap-1 mt-1 ${canAfford ? 'text-yellow-600' : 'text-gray-400'}"><span>🪙</span><span class="font-bold">${item.price}</span></div>`
+                    }
+                `;
+
+                div.onclick = () => handleShopItemClick(item, category, isUnlocked);
+                container.appendChild(div);
+            });
+        }
+
+        let pendingPurchase = null;
+
+        function handleShopItemClick(item, category, isUnlocked) {
+            if (isUnlocked) {
+                // Equip item
+                if (category === 'chefs') {
+                    gameState.currentChef = item.emoji;
+                    document.getElementById('chefCharacter').textContent = item.emoji;
+                } else if (category === 'pizzas') {
+                    gameState.currentPizza = item.emoji;
+                    document.getElementById('pizzaEmoji').textContent = item.emoji;
+                }
+                renderShop();
+            } else if (gameState.coins >= item.price) {
+                // Show purchase confirmation
+                pendingPurchase = { item, category };
+                showPurchaseModal(item);
+            }
+        }
+
+        function showPurchaseModal(item) {
+            document.getElementById('purchaseEmoji').textContent = item.emoji;
+            document.getElementById('purchaseTitle').textContent = item.name;
+            document.getElementById('purchaseMessage').textContent = `確定要用 ${item.price} 金幣購買嗎？`;
+            document.getElementById('purchasePrice').innerHTML = `<span>🪙</span><span>${item.price}</span>`;
+
+            const modal = document.getElementById('purchaseModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePurchaseModal() {
+            const modal = document.getElementById('purchaseModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingPurchase = null;
+        }
+
+        function confirmPurchase() {
+            if (pendingPurchase) {
+                const { item, category } = pendingPurchase;
+                gameState.coins -= item.price;
+                gameState.unlockedItems[category].push(item.emoji);
+
+                // Auto-equip
+                if (category === 'chefs') {
+                    gameState.currentChef = item.emoji;
+                    document.getElementById('chefCharacter').textContent = item.emoji;
+                } else if (category === 'pizzas') {
+                    gameState.currentPizza = item.emoji;
+                    document.getElementById('pizzaEmoji').textContent = item.emoji;
+                }
+
+                sfx('purchase');
+                updateUI();
+                renderShop();
+                closePurchaseModal();
+
+                // Celebration
+                createConfetti();
+            }
+        }
+
+        // Toggle sound on/off
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) sfx('tap');
+        }
+
+        // Render progress
+        function renderProgress() {
+            // Update stats
+            document.getElementById('totalCorrect').textContent = gameState.totalCorrect;
+            document.getElementById('totalAttempts').textContent = gameState.totalAttempts;
+            document.getElementById('accuracy').textContent = gameState.totalAttempts > 0
+                ? Math.round((gameState.totalCorrect / gameState.totalAttempts) * 100) + '%'
+                : '0%';
+            document.getElementById('bestStreak').textContent = gameState.bestStreak;
+
+            // Render table progress
+            const tableContainer = document.getElementById('tableProgress');
+            tableContainer.innerHTML = '';
+
+            for (let i = 2; i <= 9; i++) {
+                const progress = gameState.tableProgress[i];
+                const percentage = progress.attempts > 0
+                    ? Math.round((progress.correct / progress.attempts) * 100)
+                    : 0;
+                const mastery = percentage >= 90 ? '⭐⭐⭐' : percentage >= 70 ? '⭐⭐' : percentage >= 50 ? '⭐' : '';
+
+                const div = document.createElement('div');
+                div.className = 'animate-slide-up';
+                div.style.animationDelay = `${(i - 2) * 0.1}s`;
+                div.innerHTML = `
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-gray-700 dark:text-gray-300">${i} 的乘法表</span>
+                        <span class="text-sm">${mastery} ${percentage}%</span>
+                    </div>
+                    <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                        <div class="progress-bar h-full rounded-full transition-all duration-500" style="width: ${percentage}%"></div>
+                    </div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">${progress.correct}/${progress.attempts} 題正確</div>
+                `;
+                tableContainer.appendChild(div);
+            }
+
+            // Render recent activity
+            const activityContainer = document.getElementById('recentActivity');
+            activityContainer.innerHTML = '';
+
+            if (gameState.recentActivity.length === 0) {
+                activityContainer.innerHTML = '<div class="text-center text-gray-400 py-4">還沒有練習記錄</div>';
+            } else {
+                gameState.recentActivity.forEach((activity, index) => {
+                    const div = document.createElement('div');
+                    div.className = `flex items-center justify-between p-3 rounded-xl ${activity.isCorrect ? 'bg-green-50 dark:bg-green-900/30' : 'bg-red-50 dark:bg-red-900/30'} animate-slide-up`;
+                    div.style.animationDelay = `${index * 0.05}s`;
+                    div.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl">${activity.isCorrect ? '✅' : '❌'}</span>
+                            <span class="font-bold text-gray-700 dark:text-gray-300">${activity.question} = ${activity.userAnswer}</span>
+                        </div>
+                        <span class="text-sm text-gray-500 dark:text-gray-400">${activity.time}</span>
+                    `;
+                    activityContainer.appendChild(div);
+                });
+            }
+        }
+
+        // Update UI
+        function updateUI() {
+            document.getElementById('coinCount').textContent = gameState.coins;
+            document.getElementById('streakCount').textContent = gameState.streak;
+            document.getElementById('levelDisplay').textContent = gameState.level;
+            document.getElementById('chefCharacter').textContent = gameState.currentChef;
+            document.getElementById('pizzaEmoji').textContent = gameState.currentPizza;
+
+            // XP bar
+            const xpPercentage = (gameState.xp / gameState.xpToNextLevel) * 100;
+            document.getElementById('xpBar').style.width = xpPercentage + '%';
+            document.getElementById('currentXP').textContent = gameState.xp;
+            document.getElementById('xpToNext').textContent = gameState.xpToNextLevel;
+
+            // Animate coin if changed
+            if (gameState.coins > 0) {
+                const coinDisplay = document.getElementById('coinDisplay');
+                coinDisplay.classList.add('animate-coin-pop');
+                setTimeout(() => coinDisplay.classList.remove('animate-coin-pop'), 600);
+            }
+
+            // Fire effect for streak
+            const streakDisplay = document.getElementById('streakDisplay');
+            if (gameState.streak >= 5) {
+                streakDisplay.classList.add('streak-fire');
+            } else {
+                streakDisplay.classList.remove('streak-fire');
+            }
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            // Don't respond to keyboard if a modal is open
+            const roundModal = document.getElementById('roundSummaryModal');
+            const resultModal = document.getElementById('resultModal');
+            const purchaseModal = document.getElementById('purchaseModal');
+
+            if (!roundModal.classList.contains('hidden') ||
+                !resultModal.classList.contains('hidden') ||
+                !purchaseModal.classList.contains('hidden')) {
+                if (e.key === 'Enter') {
+                    if (!roundModal.classList.contains('hidden')) {
+                        startNewRound();
+                    } else if (!resultModal.classList.contains('hidden')) {
+                        closeResultModal();
+                    }
+                }
+                return;
+            }
+
+            if (e.key >= '0' && e.key <= '9') {
+                inputNumber(parseInt(e.key));
+            } else if (e.key === 'Enter') {
+                submitAnswer();
+            } else if (e.key === 'Backspace') {
+                clearAnswer();
+            }
+        });
+
+        // Initialize
+        initGame();
+    </script>
+</body>
+</html>
